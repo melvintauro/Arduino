@@ -1,0 +1,31 @@
+Arduino	Module
+digital 12	SO
+digital 11	ST
+digital 13	SCK
+digital 8	CS
+5V	        5V
+Gnd	        GND
+
+
+INTERNET CARD :-
+
+TOP TO BOTTOM
+5V GND
+LNT CLK
+SO WOL
+
+SCK ST
+RST CS
+Q3 GND
+
+ICSP:-
+MISO VCC
+SCK  MOSI 
+ERST GND 
+
+
+I/O
+led 0-> dig2
+swt 4-> dig 4 
+buzzer-> pwm 6 
+pot2 -> ang 5 

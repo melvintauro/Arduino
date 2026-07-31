@@ -1,0 +1,3 @@
+https://github.com/shubh-agrawal/avr-programming/blob/master/basic%20avr%20codes/blinking%20of%20LEDs%20simulatneously.c
+https://lastminuteengineers.com/category/electronics/arduino-projects/
+https://github.com/shubh-agrawal/avr-programming/blob/master/complete%20AVR%20datasheets%20and%20info/C%20Programming%20for%20Microcontrollers%20AVR%20-%20Joe%20Pardue.pdf

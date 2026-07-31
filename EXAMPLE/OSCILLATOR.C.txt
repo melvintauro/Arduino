@@ -1,0 +1,119 @@
+/*******************************************************************************
+ * File:  main.c
+ *https://developerhelp.microchip.com/xwiki/bin/view/products/mcu-mpu/8-bit-avr/peripherals/oscillator/example/
+ * Project:  8avr-mega-oscillator-example
+ * https://hobbycomponents.com/wired-wireless/111-enc28j60-ethernet-lan-network-module
+
+
+ * Description: Timer/Counter1 ISR used to toggle LED0, and increment a Counter.
+ *    
+ *    Main loop monitors the Counter. CLKPR is updated Every 10 sec
+ *    to dynamically change the SYS_CLK frequency.
+ *
+ *    CLKPR is toggled between div/1 and div/4 setting, which changes
+ *    the toggle from 100ms to 400mS respectively. 
+ * 
+ * Date:  22-Aug-2017 
+ * Revision:
+ * Author:
+ *
+ * Hardware: ATmega328PB Xplained Mini PCB Rev 3
+ *
+ *    Clock:  16MHz (External - from EDBG IC)
+ *    LED0:  PB5
+ *    SW0:  PB7
+ *
+ * Fuses:  (Programmed in Atmel Studio)
+ *
+ *    NOTE: Target ATmega328PB CKSEL fuse bits are unchangeable on the
+ *    Xplained Mini board within Atmel Studio.
+ *
+ *    Ext:  0xFC
+ *    High:  0xDF
+ *    Low:  0xC0 (EXT CLK, Fast VDD rise, CLKDIV = 1)
+ *
+ ******************************************************************************/
+
+#include <stdint.h>    // Std integral type definitions
+#include <avr/io.h>    // SFR definitions
+#include <avr/interrupt.h>  // ISR macros
+
+#define LONG_TOGGLE_DURATION 25 // 10 second delay @ 400mS tick
+#define SHORT_TOGGLE_DURATION 100 // 10 second delay @ 100mS tick
+
+#define CLKPR_DIV_1  0x00 // CLKPR values
+#define CLKPR_DIV_2  0x01
+#define CLKPR_DIV_4  0x02
+#define CLKPR_DIV_8  0x03
+#define CLKPR_DIV_16 0x04
+#define CLKPR_DIV_32 0x05
+#define CLKPR_DIV_64 0x06
+#define CLKPR_DIV_128 0x07
+#define CLKPR_DIV_256 0x08
+
+// variables used by main loop to track when to switch CLKPR value
+enum {SHORT, LONG} toggleDurationState = SHORT;
+volatile uint8_t toggleCounter = 0;
+uint8_t toggleDurationTripThreshold = SHORT_TOGGLE_DURATION;
+
+// CLKPR update function signature
+void clkPrescaleSet(uint8_t divisionFactor);
+
+// Define An Interrupt Handler for TIMER1_COMPA Interrupt (Nesting Disabled)
+ISR(TIMER1_COMPA_vect, ISR_BLOCK){
+ PORTB ^= (1<<PORTB5);  // Toggle LED0 (PB5)
+ toggleCounter++;   // Increment counter
+}
+ 
+int main(void)
+{
+    // Set up Timer/Counter1
+    TCCR1B |= (1 << WGM12);   // Configure timer 1 for CTC mode
+    OCR1A = 25000;     // Set CTC compare value to 10Hz (100mS) at
+         // 16MHz AVR clock , with a prescaler of 64
+    TIMSK1 |= (1 << OCIE1A);  // Enable CTC interrupt
+    TCCR1B |= ((1 << CS10) | (1 << CS11)); // Start Timer/Counter1 at F_CPU/64
+ 
+    // Set LED as output
+    DDRB |= (1<<PORTB5);   // Configure PB5 as digital output
+    PORTB &= ~(1<<PORTB5);   // Set initial level for PB5
+       
+ // enable interrupts
+ sei(); 
+ 
+ while (1) 
+    {
+  switch(toggleDurationState){
+   
+   case SHORT:
+   
+   if(toggleCounter >= toggleDurationTripThreshold){
+    toggleCounter = 0;
+    clkPrescaleSet(CLKPR_DIV_4);
+    toggleDurationTripThreshold = LONG_TOGGLE_DURATION;
+    toggleDurationState = LONG;
+   }
+   break;
+   
+   case LONG:
+   
+   if(toggleCounter >= toggleDurationTripThreshold){
+    toggleCounter = 0;
+    clkPrescaleSet(CLKPR_DIV_1);
+    toggleDurationTripThreshold = SHORT_TOGGLE_DURATION;
+    toggleDurationState = SHORT;
+   }
+   break;
+   
+   default:
+   break;
+  }
+    }
+}
+
+void clkPrescaleSet(uint8_t divisionFactor){
+ cli();      // disable interrupts
+ CLKPR = (1<<CLKPCE);  // enable change of the CLKPSx bits
+ CLKPR = divisionFactor;  // update the CLKPSx bits
+ sei();      // re-enable interrupts
+}
