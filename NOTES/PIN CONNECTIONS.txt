@@ -1,8 +1,8 @@
 Arduino	Module
-digital 12	SO
-digital 11	ST
+digital 12	MOSO
+digital 11	MOSI
 digital 13	SCK
-digital 8	CS
+digital 8	CS/SS
 5V	        5V
 Gnd	        GND
 
@@ -29,3 +29,8 @@ led 0-> dig2
 swt 4-> dig 4 
 buzzer-> pwm 6 
 pot2 -> ang 5 
+
+
+---------------------------------------
+https://www.tweaking4all.com/hardware/arduino/arduino-enc28j60-ethernet/
+https://www.instructables.com/Arduino-Webserver-Controller-Using-Ethernet-ENC28J/
